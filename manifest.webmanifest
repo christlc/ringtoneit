@@ -1,0 +1,17 @@
+{
+  "name": "RingtoneIt — RTTTL Ringtone Composer",
+  "short_name": "RingtoneIt",
+  "description": "Craft, preview, export (WAV, MIDI, RTTTL, Arduino), and share nostalgic 90s RTTTL ringtones.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#edf3f7",
+  "theme_color": "#14b8a6",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2314b8a6'/%3E%3Cpath d='M336 128v180a52 52 0 1 1-32-48v-76l-112 28v128a52 52 0 1 1-32-48V160l176-44z' fill='%23ffffff'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

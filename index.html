@@ -1,561 +1,451 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ringtone Composer</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #F0F4F8; /* Light gray-blue background */
-        }
-        .main-container {
-            background: #FFFFFF;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-            position: relative;
-            overflow: hidden;
-        }
-        .header-curve {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 150px;
-            background-color: #5EEAD4; /* A nice minty green */
-            border-bottom-left-radius: 50% 20%;
-            border-bottom-right-radius: 50% 20%;
-            z-index: 0;
-        }
-        .header-dots {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            width: 60px;
-            height: 60px;
-            background-image: radial-gradient(#FFFFFF44 1.5px, transparent 1.5px);
-            background-size: 10px 10px;
-            z-index: 1;
-        }
-        .content-wrapper {
-            position: relative;
-            z-index: 2;
-        }
-        .btn {
-            transition: all 0.2s ease-in-out;
-            border-radius: 0.75rem; /* 12px */
-            font-weight: 600;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-        }
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
-        }
-        .btn-preview {
-            background-color: #F0F4F8;
-            color: #334155; /* slate-700 */
-        }
-        .btn-preview:hover {
-             background-color: #E2E8F0; /* slate-200 */
-        }
-        .btn-download {
-             background-color: #2DD4BF; /* teal-400 */
-             color: #0F766E; /* teal-800 */
-        }
-        .btn-download:hover {
-            background-color: #5EEAD4;
-        }
-        .btn-share {
-            background-color: #f0f4f8;
-            color: #334155;
-        }
-        .btn-share:hover {
-            background-color: #e2e8f0;
-        }
-        .btn-active {
-            background-color: #14B8A6; /* teal-500 */
-            color: white;
-        }
-        select, textarea {
-            background-color: #F8FAFC; /* slate-50 */
-            border-color: #E2E8F0; /* slate-200 */
-        }
-        select:focus, textarea:focus {
-            box-shadow: 0 0 0 2px #5EEAD4;
-            border-color: #2DD4BF;
-            outline: none;
-        }
-        textarea.error {
-            border-color: #F87171; /* red-400 */
-            box-shadow: 0 0 0 2px #F87171;
-        }
-        .prose code {
-            background-color: #e2e8f0;
-            padding: 0.125rem 0.25rem;
-            border-radius: 0.25rem;
-            font-weight: 600;
-            color: #1e293b;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RingtoneIt — Nostalgic RTTTL Ringtone Composer</title>
+  <meta name="description" content="Craft, preview, export (WAV, MIDI, RTTTL, Arduino), and share nostalgic 90s RTTTL ringtones with an interactive virtual 3310 handset.">
+  <meta name="theme-color" content="#14b8a6">
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:title" content="RingtoneIt — Nostalgic RTTTL Ringtone Composer">
+  <meta property="og:description" content="Compose retro RTTTL ringtones on a virtual 3310 phone or modern studio. Export WAV/MIDI or share via QR code.">
+  <meta property="og:type" content="website">
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314b8a6'/%3E%3Cpath d='M42 16v22.5a6.5 6.5 0 1 1-4-6V23l-14 3.5v16a6.5 6.5 0 1 1-4-6V20l22-5.5z' fill='%23ffffff'/%3E%3C/svg%3E">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/main.css">
+
+  <script
+    src="https://cdnjs.cloudflare.com/ajax/libs/tone/15.5.115/Tone.js"
+    integrity="sha512-Hjrsr1V47O7ybhf/j9oymj+uTE7+bEBc/0z1J2IOPedfJRfRrI+0FPd4meLYrp7KXoSOXlrGG0Le7q7jPG0dAw=="
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  ></script>
 </head>
-<body class="flex items-center justify-center min-h-screen p-4">
+<body>
+  <!-- Mobile View Switcher (visible on < 960px screens) -->
+  <nav class="mobile-view-tabs" aria-label="Workspace view">
+    <button id="tab-studio-btn" type="button" class="view-tab-btn active" aria-pressed="true">🎛️ Studio</button>
+    <button id="tab-phone-btn" type="button" class="view-tab-btn" aria-pressed="false">📱 Virtual Phone</button>
+  </nav>
 
-    <div class="w-full max-w-lg main-container rounded-2xl p-6 sm:p-8">
-        <div class="header-curve"></div>
-        <div class="header-dots"></div>
-        
-        <button id="help-btn" title="Help" class="absolute top-4 left-4 text-white/70 hover:text-white transition z-10 p-2">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-        </button>
+  <div id="workspace-layout" class="workspace-layout" data-mobile-view="studio">
+    <!-- Left Column: Modern Ringtone Studio -->
+    <main class="app-shell">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="hero-dots" aria-hidden="true"></div>
 
-        <div class="content-wrapper pt-8">
-            <header class="text-center mb-12">
-                <h1 class="text-3xl sm:text-4xl font-bold text-white">Welcome to PlayIt.</h1>
-                <p class="text-white/80 mt-2 text-sm sm:text-base">Craft and share nostalgic ringtones.</p>
-            </header>
-
-            <!-- Input Section -->
-            <div class="mb-8 space-y-4">
-                <div>
-                    <label for="presets-dropdown" class="block text-sm font-medium text-slate-600 mb-2">Load a Preset</label>
-                    <select id="presets-dropdown" class="w-full p-3 border rounded-lg focus:ring-0 transition duration-200">
-                        <option value="">-- Select a Tune --</option>
-                        <option value="simpleScale">Simple Scale</option>
-                        <option value="odeToJoy">Ode to Joy</option>
-                        <option value="twinkle">Twinkle Twinkle</option>
-                        <option value="furElise">Für Elise (excerpt)</option>
-                    </select>
-                </div>
-                <div>
-                    <label for="rtttl-input" class="block text-sm font-medium text-slate-600 mb-2">Or Create Your Own RTTTL Code</label>
-                    <textarea id="rtttl-input" rows="5" class="w-full p-3 border rounded-lg focus:ring-0 transition duration-200" placeholder="Select a preset or write your own code..."></textarea>
-                </div>
-            </div>
-
-            <!-- Preview Controls -->
-            <div class="mb-6">
-                <h2 class="text-center text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4">Preview Style</h2>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <button id="preview-retro-btn" class="btn btn-preview py-3 px-4 flex items-center justify-center">
-                        <span class="button-content">Retro</span>
-                    </button>
-                     <button id="preview-phone-btn" class="btn btn-preview py-3 px-4 flex items-center justify-center">
-                        <span class="button-content">Phone</span>
-                    </button>
-                    <button id="preview-classic-btn" class="btn btn-preview py-3 px-4 flex items-center justify-center">
-                        <span class="button-content">Classic</span>
-                    </button>
-                </div>
-            </div>
-            
-            <!-- Visualizer -->
-            <div class="my-6 h-20 w-full bg-slate-100 rounded-lg">
-                <canvas id="visualizer-canvas" class="w-full h-full"></canvas>
-            </div>
-            
-             <!-- Action Controls -->
-             <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                 <button id="share-btn" class="btn btn-share w-full py-4 px-6 flex items-center justify-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
-                      <path d="M15 8a3 3 0 10-2.977-2.63l-4.94 2.47a3 3 0 100 4.319l4.94 2.47a3 3 0 10.895-1.789l-4.94-2.47a3.027 3.027 0 000-.74l4.94-2.47C13.456 7.68 14.19 8 15 8z" />
-                    </svg>
-                    Share
-                </button>
-                 <button id="download-btn" class="btn btn-download w-full py-4 px-6 flex items-center justify-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
-                    Download
-                </button>
-            </div>
-            
-            <!-- Status Message -->
-            <div id="status" class="text-center text-slate-500 mt-6 h-5 transition-opacity duration-300"></div>
-        </div>
-    </div>
-    
-    <!-- Help Modal -->
-    <div id="help-modal" class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 hidden z-50 transition-opacity duration-300">
-        <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative" id="help-modal-content">
-            <button id="close-modal-btn" title="Close" class="absolute top-4 right-4 text-slate-400 hover:text-slate-800 transition">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
+      <div class="app-content">
+        <!-- Top Bar -->
+        <div class="top-bar">
+          <div class="top-bar-group">
+            <button id="help-btn" class="icon-btn" type="button" title="RTTTL Help & Shortcuts" aria-label="Open RTTTL Help">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
             </button>
-            <h2 class="text-2xl font-bold text-slate-800 mb-4">What is RTTTL?</h2>
-            <div class="prose max-w-none text-slate-600 space-y-4">
-                <p>RTTTL, or <strong>Ringing Tone Text Transfer Language</strong>, is a simple text-based format for writing melodies. It became famous in the late 1990s as the standard for creating custom ringtones on mobile phones.</p>
-                <p>An RTTTL string is made of three parts, separated by colons (<code>:</code>):</p>
-                <p><code>Title:Defaults:Notes</code></p>
-                
-                <div>
-                    <h3 class="font-semibold text-slate-700">1. Title</h3>
-                    <p>The name of your ringtone. For example, <code>MySong</code>.</p>
-                </div>
+          </div>
 
-                <div>
-                    <h3 class="font-semibold text-slate-700">2. Defaults (Optional)</h3>
-                    <p>This section sets the default values for the notes that follow. It can contain:</p>
-                    <ul class="list-disc list-outside pl-5 space-y-1">
-                        <li><code>d=</code>: Default duration (e.g., <code>d=4</code> for a quarter note).</li>
-                        <li><code>o=</code>: Default octave (e.g., <code>o=5</code>).</li>
-                        <li><code>b=</code>: The tempo in beats per minute (e.g., <code>b=120</code>).</li>
-                    </ul>
-                     <p>Example: <code>d=4,o=5,b=120</code></p>
-                </div>
-
-                <div>
-                    <h3 class="font-semibold text-slate-700">3. Notes</h3>
-                    <p>A comma-separated list of notes that make up the melody. Each note has a specific format:</p>
-                    <p><code>[duration][pitch][octave]</code></p>
-                     <ul class="list-disc list-outside pl-5 space-y-1">
-                        <li><strong>Duration (optional):</strong> <code>1</code> (whole), <code>2</code> (half), <code>4</code> (quarter), <code>8</code>, <code>16</code>, <code>32</code>. If you omit this, the default duration is used. A dot (<code>.</code>) after a note makes it 1.5x longer.</li>
-                        <li><strong>Pitch:</strong> <code>c, d, e, f, g, a, b</code>. A sharp is added with <code>#</code> (e.g., <code>c#</code>). A pause is written as <code>p</code>.</li>
-                        <li><strong>Octave (optional):</strong> <code>4, 5, 6, 7</code>. If omitted, the default octave is used.</li>
-                    </ul>
-                    <p>Example of a note: <code>8c#5</code> is an eighth C-sharp note in the 5th octave. <code>4p</code> is a quarter-note pause.</p>
-                </div>
-            </div>
+          <div class="top-bar-group">
+            <button id="library-btn" class="icon-btn" type="button" title="My Saved Ringtones" aria-label="Open My Saved Ringtones">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span id="library-count" class="badge-count" hidden>0</span>
+            </button>
+            <button id="theme-btn" class="theme-pill-btn" type="button" title="Toggle Light / Dark Theme" aria-label="Toggle Light or Dark Theme">
+              <span id="theme-icon" aria-hidden="true">☀️</span>
+              <span id="theme-label">Light</span>
+            </button>
+          </div>
         </div>
+
+        <!-- Brand Header -->
+        <header class="hero-header">
+          <h1>RingtoneIt</h1>
+          <p>Craft, play, export, and share nostalgic RTTTL ringtones.</p>
+        </header>
+
+        <!-- Preset Selector, Surprise Me & Save -->
+        <section class="section">
+          <div class="section-header">
+            <label for="presets-dropdown" class="section-label">Preset Library</label>
+            <div class="editor-tools">
+              <div class="surprise-group">
+                <select id="surprise-mood" class="mini-select" aria-label="Surprise Me mood" title="Choose Surprise Me melody style">
+                  <option value="any">Any</option>
+                  <option value="classic">Classic</option>
+                  <option value="chiptune">8-Bit</option>
+                  <option value="chime">Chime</option>
+                  <option value="alert">Alert</option>
+                </select>
+                <button id="surprise-btn" type="button" class="mini-btn" title="Generate a retro ringtone">
+                  ✨ Surprise Me
+                </button>
+              </div>
+              <button id="toggle-piano-btn" type="button" class="mini-btn" aria-expanded="false">
+                🎹 Mini Piano
+              </button>
+            </div>
+          </div>
+          <div class="preset-row">
+            <select id="presets-dropdown" class="field-select" aria-label="Select a preset ringtone">
+              <option value="">-- Custom / Select a Tune --</option>
+            </select>
+            <button id="save-library-btn" type="button" class="mini-btn" title="Save to My Ringtones">
+              Save
+            </button>
+          </div>
+        </section>
+
+        <!-- RTTTL Editor -->
+        <section class="section">
+          <div class="section-header">
+            <label for="rtttl-input" class="section-label">RTTTL Code (or drop .rtttl / .txt)</label>
+            <div class="editor-tools">
+              <button id="undo-btn" type="button" class="mini-btn" title="Undo (Ctrl/Cmd+Z)" aria-label="Undo" disabled>↶</button>
+              <button id="redo-btn" type="button" class="mini-btn" title="Redo (Ctrl/Cmd+Shift+Z)" aria-label="Redo" disabled>↷</button>
+              <span id="song-meta" class="meta-pill">0 notes · 0.0s</span>
+            </div>
+          </div>
+          <textarea
+            id="rtttl-input"
+            class="field-textarea"
+            rows="4"
+            spellcheck="false"
+            autocomplete="off"
+            placeholder="Title:d=4,o=5,b=120:c,d,e,f,g,a,b,c6"
+          ></textarea>
+          <div id="error-banner" class="error-banner" role="alert" hidden>
+            <span id="error-text"></span>
+            <button id="jump-error-btn" type="button" class="link-btn" hidden>Select token</button>
+          </div>
+        </section>
+
+        <!-- Quick Controls Bar -->
+        <section class="section">
+          <div class="controls-strip">
+            <div class="control-group">
+              <label for="bpm-slider">BPM</label>
+              <input id="bpm-slider" type="range" min="40" max="300" step="1" value="120" aria-label="Tempo in BPM">
+              <span id="bpm-value" class="bpm-value">120</span>
+            </div>
+
+            <div class="control-group">
+              <label>Oct</label>
+              <button id="oct-down-btn" type="button" class="mini-btn" title="Transpose down 1 octave" aria-label="Transpose down one octave">−1</button>
+              <button id="oct-up-btn" type="button" class="mini-btn" title="Transpose up 1 octave" aria-label="Transpose up one octave">+1</button>
+            </div>
+
+            <div class="control-group">
+              <button id="loop-btn" type="button" class="mini-btn" aria-pressed="false" title="Toggle Loop Playback">
+                ↻ Loop
+              </button>
+            </div>
+
+            <div class="control-group">
+              <label for="volume-slider">Vol</label>
+              <input id="volume-slider" type="range" min="0" max="1" step="0.05" value="0.8" aria-label="Master Volume">
+            </div>
+          </div>
+        </section>
+
+        <!-- Collapsible Interactive Mini Piano -->
+        <section id="piano-section" class="section" hidden>
+          <div class="piano-card">
+            <div class="piano-toolbar">
+              <div class="chip-group" role="group" aria-label="Note duration">
+                <span class="chip-label">Dur</span>
+                <button type="button" class="mini-btn dur-chip" data-dur="1">1</button>
+                <button type="button" class="mini-btn dur-chip" data-dur="2">2</button>
+                <button type="button" class="mini-btn dur-chip active" data-dur="4">4</button>
+                <button type="button" class="mini-btn dur-chip" data-dur="8">8</button>
+                <button type="button" class="mini-btn dur-chip" data-dur="16">16</button>
+                <button type="button" class="mini-btn dur-chip" data-dur="32">32</button>
+                <button type="button" id="dot-toggle-btn" class="mini-btn" aria-pressed="false">Dot .</button>
+              </div>
+              <div class="chip-group" role="group" aria-label="Keyboard octave">
+                <span class="chip-label">Oct</span>
+                <button type="button" class="mini-btn oct-chip" data-oct="4">4</button>
+                <button type="button" class="mini-btn oct-chip active" data-oct="5">5</button>
+                <button type="button" class="mini-btn oct-chip" data-oct="6">6</button>
+                <button type="button" class="mini-btn oct-chip" data-oct="7">7</button>
+              </div>
+            </div>
+
+            <div id="piano-keys" class="piano-keys-wrap" role="group" aria-label="Piano note keys"></div>
+
+            <div class="piano-footer">
+              <span class="piano-kbd-tip">QWERTY: A–J white · W/E/T/Y/U sharp · P pause</span>
+              <div class="piano-actions">
+                <button type="button" id="insert-pause-btn" class="mini-btn">+ Pause (p)</button>
+                <button type="button" id="backspace-note-btn" class="mini-btn">⌫ Remove Last</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Synth Voice Selection -->
+        <section class="section">
+          <div class="section-header">
+            <span class="section-label">Sound Style (Preview &amp; WAV Export)</span>
+          </div>
+          <div id="voices-grid" class="voices-grid" role="group" aria-label="Synthesizer voice styles"></div>
+        </section>
+
+        <!-- Visualizer & Live Note Ribbon -->
+        <section class="section">
+          <div class="visualizer-box">
+            <canvas id="visualizer-canvas" aria-label="Audio frequency visualizer"></canvas>
+          </div>
+          <div id="note-ribbon" class="note-ribbon" aria-label="Parsed note sequence"></div>
+        </section>
+
+        <!-- Primary Actions -->
+        <div class="action-grid">
+          <button id="play-stop-btn" type="button" class="btn btn-primary">
+            <span id="play-stop-label">▶ Play</span>
+          </button>
+          <button id="share-btn" type="button" class="btn btn-secondary">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M15 8a3 3 0 10-2.977-2.63l-4.94 2.47a3 3 0 100 4.319l4.94 2.47a3 3 0 10.895-1.789l-4.94-2.47a3.027 3.027 0 000-.74l4.94-2.47C13.456 7.68 14.19 8 15 8z" />
+            </svg>
+            Share
+          </button>
+          <button id="export-btn" type="button" class="btn btn-secondary">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
+            </svg>
+            Export
+          </button>
+        </div>
+
+        <div id="status" class="status-bar" role="status" aria-live="polite"></div>
+      </div>
+    </main>
+
+    <!-- Right Column: Virtual Nokia 3310 Handset -->
+    <aside id="phone-stage" class="phone-stage" aria-label="Virtual 3310 Ringtone Composer Phone">
+      <div id="virtual-handset" class="handset" data-faceplate="navy">
+        <!-- Earpiece -->
+        <div class="handset-earpiece" aria-hidden="true">
+          <div class="earpiece-slots">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div class="handset-brand">RingtoneIt</div>
+        </div>
+
+        <!-- Silver Bezel + Monochrome LCD -->
+        <div class="handset-bezel">
+          <div id="phone-lcd" class="phone-lcd backlit" aria-live="off">
+            <div class="lcd-status-bar">
+              <span class="lcd-bars lcd-signal" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span id="lcd-title" class="lcd-title">♪ GranVals</span>
+              <span class="lcd-battery" aria-hidden="true"><i></i><i></i><i></i></span>
+            </div>
+            <div id="lcd-meta" class="lcd-meta">
+              <span>d=8 o=5 b=180</span>
+              <span id="lcd-counter">13n</span>
+            </div>
+            <div id="lcd-notes" class="lcd-notes" aria-label="Virtual phone RTTTL screen"></div>
+            <div class="lcd-softkeys">
+              <span>Clear</span>
+              <span id="lcd-softkey-play" class="lcd-softkey-center">Play</span>
+              <span>Preset</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Keys -->
+        <div class="handset-nav-row">
+          <button id="phone-clear-btn" type="button" class="hw-btn hw-clear" title="Clear last note" aria-label="Phone Clear key">C</button>
+          <button id="phone-navi-btn" type="button" class="hw-btn hw-navi" title="Play or Stop ringtone" aria-label="Phone Play or Stop key">
+            <span class="hw-navi-bar" aria-hidden="true"></span>
+            <span id="phone-navi-label" class="hw-navi-label">Play</span>
+          </button>
+          <div class="hw-rocker">
+            <button id="phone-prev-btn" type="button" class="hw-btn hw-arrow" title="Previous preset" aria-label="Previous preset">▲</button>
+            <button id="phone-next-btn" type="button" class="hw-btn hw-arrow" title="Next preset" aria-label="Next preset">▼</button>
+          </div>
+        </div>
+
+        <!-- Authentic 4x3 3310 Composer Keypad -->
+        <div class="handset-keypad" role="group" aria-label="Virtual phone composer keypad">
+          <button type="button" class="hw-btn t9-key" data-phone-note="c" aria-label="Key 1: Note C">
+            <span class="t9-num">1</span><span class="t9-sub">C</span>
+          </button>
+          <button type="button" class="hw-btn t9-key" data-phone-note="d" aria-label="Key 2: Note D">
+            <span class="t9-num">2</span><span class="t9-sub">D</span>
+          </button>
+          <button type="button" class="hw-btn t9-key" data-phone-note="e" aria-label="Key 3: Note E">
+            <span class="t9-num">3</span><span class="t9-sub">E</span>
+          </button>
+
+          <button type="button" class="hw-btn t9-key" data-phone-note="f" aria-label="Key 4: Note F">
+            <span class="t9-num">4</span><span class="t9-sub">F</span>
+          </button>
+          <button type="button" class="hw-btn t9-key" data-phone-note="g" aria-label="Key 5: Note G">
+            <span class="t9-num">5</span><span class="t9-sub">G</span>
+          </button>
+          <button type="button" class="hw-btn t9-key" data-phone-note="a" aria-label="Key 6: Note A">
+            <span class="t9-num">6</span><span class="t9-sub">A</span>
+          </button>
+
+          <button type="button" class="hw-btn t9-key" data-phone-note="b" aria-label="Key 7: Note B">
+            <span class="t9-num">7</span><span class="t9-sub">B</span>
+          </button>
+          <button type="button" class="hw-btn t9-key" data-phone-action="shorter" aria-label="Key 8: Shorter duration">
+            <span class="t9-num">8</span><span class="t9-sub">Len−</span>
+          </button>
+          <button type="button" class="hw-btn t9-key" data-phone-action="longer" aria-label="Key 9: Longer duration">
+            <span class="t9-num">9</span><span class="t9-sub">Len+</span>
+          </button>
+
+          <button type="button" class="hw-btn t9-key" data-phone-action="octave" aria-label="Star key: Cycle octave">
+            <span class="t9-num">*</span><span class="t9-sub">Oct</span>
+          </button>
+          <button type="button" class="hw-btn t9-key" data-phone-action="pause" aria-label="Key 0: Insert pause">
+            <span class="t9-num">0</span><span class="t9-sub">Pause</span>
+          </button>
+          <button type="button" class="hw-btn t9-key" data-phone-action="sharp" aria-label="Hash key: Toggle sharp">
+            <span class="t9-num">#</span><span class="t9-sub">Sharp</span>
+          </button>
+        </div>
+
+        <div class="handset-mic" aria-hidden="true"></div>
+      </div>
+
+      <!-- Xpress-on Faceplate Colors & Vibrate Toggle -->
+      <div class="phone-options-bar" role="group" aria-label="Virtual phone customization">
+        <button type="button" class="faceplate-dot active" data-color="navy" title="Classic Navy faceplate" aria-label="Classic Navy faceplate"></button>
+        <button type="button" class="faceplate-dot" data-color="silver" title="Arctic Silver faceplate" aria-label="Arctic Silver faceplate"></button>
+        <button type="button" class="faceplate-dot" data-color="crimson" title="Crimson faceplate" aria-label="Crimson faceplate"></button>
+        <button type="button" class="faceplate-dot" data-color="teal" title="Mint Teal faceplate" aria-label="Mint Teal faceplate"></button>
+        <span class="phone-opt-divider" aria-hidden="true"></span>
+        <button id="phone-vibrate-btn" type="button" class="phone-opt-btn active" aria-pressed="true" title="Toggle handset ring vibrate animation">📳 Vibrate</button>
+      </div>
+      <p class="phone-hint">Tap keys 1–7 to compose, 8/9 for length, * octave, # sharp.</p>
+    </aside>
+  </div>
+
+  <!-- Drag & Drop Overlay -->
+  <div id="drop-overlay" class="drop-overlay" hidden>
+    <div class="drop-box">Drop your .rtttl or .txt ringtone file to load it</div>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="help-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="help-modal-title" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="help-modal-title">What is RTTTL?</h2>
+        <button type="button" class="modal-close" data-close-modal="help-modal" aria-label="Close help">✕</button>
+      </div>
+      <div class="prose">
+        <p><strong>RTTTL</strong> (Ringing Tone Text Transfer Language) is the classic 1990s mobile ringtone text format made of three colon-separated sections:</p>
+        <p><code>Title:Defaults:Notes</code></p>
+        <h3>1. Virtual 3310 Keypad</h3>
+        <ul>
+          <li><code>1–7</code>: Insert &amp; play notes <code>c, d, e, f, g, a, b</code>.</li>
+          <li><code>8</code> / <code>9</code>: Make the last note shorter or longer (<code>1</code>–<code>32</code>).</li>
+          <li><code>0</code>: Insert a pause (<code>p</code>), <code>*</code>: Cycle octave (<code>4–7</code>), <code>#</code>: Toggle sharp.</li>
+          <li><code>C</code>: Delete last note, <code>▲/▼</code>: Cycle presets, Center bar: Play / Stop.</li>
+        </ul>
+        <h3>2. RTTTL Syntax</h3>
+        <ul>
+          <li><strong>Defaults:</strong> <code>d=</code> duration (<code>1,2,4,8,16,32</code>), <code>o=</code> octave (<code>1–8</code>), <code>b=</code> BPM (<code>25–900</code>).</li>
+          <li><strong>Notes:</strong> <code>[duration][pitch][#][octave][.]</code> (dots work before or after octave, e.g. <code>4e5.</code>).</li>
+        </ul>
+        <h3>3. Shortcuts &amp; Tips</h3>
+        <ul>
+          <li>Press <span class="kbd">Space</span> (outside text fields) to Play / Stop.</li>
+          <li>Press <span class="kbd">Ctrl/Cmd+Z</span> to Undo and <span class="kbd">Ctrl/Cmd+Shift+Z</span> to Redo.</li>
+          <li>When Mini Piano is open, play notes with <span class="kbd">A–J</span> (white), <span class="kbd">W/E/T/Y/U</span> (sharp), and <span class="kbd">P</span> (pause).</li>
+          <li>Click any note in the ribbon or phone LCD to preview &amp; select it (double-click to play from there).</li>
+        </ul>
+      </div>
     </div>
+  </div>
 
+  <!-- Share Modal (Link + QR Code) -->
+  <div id="share-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="share-modal-title" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="share-modal-title">Share Ringtone</h2>
+        <button type="button" class="modal-close" data-close-modal="share-modal" aria-label="Close share dialog">✕</button>
+      </div>
+      <div class="qr-container">
+        <div id="qr-frame" class="qr-frame"></div>
+        <div id="qr-caption" class="status-bar" style="margin-top:0;">Scan on your phone to open, preview, and download!</div>
+      </div>
+      <div class="share-url-row">
+        <input id="share-url-input" class="field-input" type="text" readonly aria-label="Shareable ringtone URL">
+        <button id="copy-share-url-btn" type="button" class="btn btn-primary" style="padding:0.55rem 0.95rem;">Copy</button>
+      </div>
+      <div style="margin-top:0.75rem; display:flex; justify-content:flex-end;">
+        <button id="native-share-btn" type="button" class="mini-btn" hidden>Share via System Sheet…</button>
+      </div>
+    </div>
+  </div>
 
-    <script>
-        // --- DOM Elements ---
-        const rtttlInput = document.getElementById('rtttl-input');
-        const presetsDropdown = document.getElementById('presets-dropdown');
-        const previewRetroBtn = document.getElementById('preview-retro-btn');
-        const previewPhoneBtn = document.getElementById('preview-phone-btn');
-        const previewClassicBtn = document.getElementById('preview-classic-btn');
-        const downloadBtn = document.getElementById('download-btn');
-        const shareBtn = document.getElementById('share-btn');
-        const status = document.getElementById('status');
-        const helpBtn = document.getElementById('help-btn');
-        const helpModal = document.getElementById('help-modal');
-        const closeModalBtn = document.getElementById('close-modal-btn');
-        const canvas = document.getElementById('visualizer-canvas');
-        const canvasCtx = canvas.getContext('2d');
+  <!-- Export Modal (WAV, MIDI, RTTTL, Arduino, Phone Guide) -->
+  <div id="export-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="export-modal-title" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="export-modal-title">Export Ringtone</h2>
+        <button type="button" class="modal-close" data-close-modal="export-modal" aria-label="Close export dialog">✕</button>
+      </div>
+      <p style="margin:0 0 0.85rem; font-size:0.86rem; color:var(--text-secondary);">
+        Active audio voice: <strong id="export-voice-name">Nokia Piezo</strong>
+      </p>
+      <div class="export-grid">
+        <button id="download-wav-btn" type="button" class="export-card">
+          <span class="export-badge">WAV</span>
+          WAV Audio
+          <span>16-bit PCM (.wav)</span>
+        </button>
+        <button id="download-midi-btn" type="button" class="export-card">
+          <span class="export-badge">MID</span>
+          MIDI File
+          <span>Standard SMF (.mid)</span>
+        </button>
+        <button id="download-rtttl-btn" type="button" class="export-card">
+          <span class="export-badge">TXT</span>
+          RTTTL Text
+          <span>Raw melody (.rtttl)</span>
+        </button>
+      </div>
 
-        // --- RTTTL Presets ---
-        const presets = {
-            simpleScale: 'SimpleScale:d=4,o=5,b=120:c,d,e,f,g,a,b,c6',
-            odeToJoy: 'OdeToJoy:d=4,o=5,b=120:8e,8e,8f,8g,8g,8f,8e,8d,8c,8c,8d,8e,e,d,2d',
-            twinkle: 'Twinkle:d=4,o=5,b=120:c,c,g,g,a,a,2g,f,f,e,e,d,d,2c,g,g,f,f,e,e,2d,g,g,f,f,e,e,2d,c,c,g,g,a,a,2g,f,f,e,e,d,d,2c',
-            furElise: 'FurElise:d=4,o=6,b=125:8e,8d#,8e,8d#,8e,8b5,8d,8c,2a5,8p,8c5,8e5,8a5,2b5,8p,8e5,8g#5,8b5,2c'
-        };
+      <div class="section-header" style="margin-top:0.5rem;">
+        <span class="section-label">Arduino / ESP32 Piezo Sketch</span>
+        <button id="copy-arduino-btn" type="button" class="mini-btn">Copy C++</button>
+      </div>
+      <pre id="arduino-code" class="code-block"></pre>
 
-        // --- Tone.js Synthesizers & Analyser ---
-        let retroSynth, phoneSynth, classicSynth, analyser;
-        let lastVisualizerValues = [];
-        const smoothingFactor = 0.15; // Lower value = smoother
+      <div class="guide-box">
+        <strong>Setting as a Phone Ringtone:</strong>
+        <p><strong>Android:</strong> Download <code>.wav</code>, then open <em>Settings → Sound &amp; vibration → Phone ringtone → Add ringtone</em> and select the downloaded file.</p>
+        <p><strong>iPhone (iOS):</strong> Download <code>.wav</code> to Files, import it into Apple's free <em>GarageBand</em> app, then long-press the project → <em>Share → Ringtone</em>.</p>
+      </div>
+    </div>
+  </div>
 
-        function initSynths() {
-            if (analyser) return; // Already initialized
-            analyser = new Tone.Analyser('fft', 32);
-            
-            retroSynth = new Tone.Synth({ oscillator: { type: 'square' }, envelope: { attack: 0.005, decay: 0.1, sustain: 0.3, release: 1 } }).connect(analyser);
-            phoneSynth = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 0.01, decay: 0.2, sustain: 0.2, release: 0.5 } }).connect(analyser);
-            classicSynth = new Tone.FMSynth({ harmonicity: 3, modulationIndex: 10, oscillator: { type: "sine" }, envelope: { attack: 0.01, decay: 0.1, sustain: 0.5, release: 0.5 }, modulation: { type: "square" }, modulationEnvelope: { attack: 0.01, decay: 0.2, sustain: 0.3, release: 0.5 } }).connect(analyser);
-            
-            analyser.toDestination();
-        }
-        
-        // --- Visualizer Drawing Loop ---
-        function drawVisualizer() {
-            requestAnimationFrame(drawVisualizer);
-            
-            const { width, height } = canvas;
-            canvasCtx.clearRect(0, 0, width, height);
+  <!-- My Ringtones Library Modal -->
+  <div id="library-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="library-modal-title" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="library-modal-title">My Saved Ringtones</h2>
+        <button type="button" class="modal-close" data-close-modal="library-modal" aria-label="Close library dialog">✕</button>
+      </div>
+      <div id="library-list" class="library-list"></div>
+    </div>
+  </div>
 
-            if (!analyser) return;
-
-            const values = analyser.getValue();
-            
-            if (lastVisualizerValues.length !== values.length) {
-                lastVisualizerValues = new Array(values.length).fill(0);
-            }
-
-            const barWidth = width / values.length;
-            canvasCtx.fillStyle = '#5EEAD4';
-
-            for (let i = 0; i < values.length; i++) {
-                // Get target value from analyser. FFT values are in dB, from -Infinity to 0.
-                // We normalize them to a 0-1 range for height.
-                const targetValue = (values[i] + 100) / 100; // Adjust -100 based on typical dB range
-                
-                const lastValue = lastVisualizerValues[i] || 0;
-                const smoothedValue = lastValue + (targetValue - lastValue) * smoothingFactor;
-                
-                const barHeight = Math.max(0, smoothedValue * height); // Ensure height is not negative
-                canvasCtx.fillRect(i * barWidth, height - barHeight, barWidth - 2, barHeight);
-
-                lastVisualizerValues[i] = smoothedValue;
-            }
-
-            // If not playing, smoothly animate bars down to zero
-            if (!isPlaying) {
-                for (let i = 0; i < lastVisualizerValues.length; i++) {
-                    lastVisualizerValues[i] *= 0.95; // Decay factor for a smooth fall
-                    if (lastVisualizerValues[i] < 0.01) {
-                        lastVisualizerValues[i] = 0;
-                    }
-                }
-            }
-        }
-
-
-        // --- RTTTL Parser ---
-        function parseRTTTL(rtttl) {
-            rtttlInput.classList.remove('error');
-            try {
-                if (!rtttl.trim()) throw new Error("Input is empty.");
-                const parts = rtttl.split(':');
-                if (parts.length !== 3) throw new Error("Invalid format: Must have a Title, Defaults, and Notes section separated by colons.");
-                const name = parts[0] || 'ringtone';
-                const settings = parts[1].split(',');
-                const notes = parts[2].split(',');
-                let defaultDuration = 4, defaultOctave = 6, bpm = 63;
-                settings.forEach(setting => {
-                    const [key, value] = setting.split('=');
-                    if (key) {
-                        const k = key.trim().toLowerCase(), v = parseInt(value, 10);
-                        if (k === 'd') defaultDuration = v;
-                        else if (k === 'o') defaultOctave = v;
-                        else if (k === 'b') bpm = v;
-                    }
-                });
-                const parsedNotes = notes.map(noteStr => {
-                    noteStr = noteStr.trim().toLowerCase();
-                    if (!noteStr) return null;
-                    const match = noteStr.match(/^(\d*)?([a-gpr])(#?)(\.?)(\d)?$/);
-                    if (!match) throw new Error(`Invalid note format: "${noteStr}"`);
-                    let duration = match[1] ? parseInt(match[1], 10) : defaultDuration;
-                    const note = match[2], sharp = match[3] === '#', dotted = match[4] === '.', octave = match[5] ? parseInt(match[5], 10) : defaultOctave;
-                    if (note === 'p') return { type: 'pause', duration: (1 / duration) * (dotted ? 1.5 : 1) };
-                    const noteName = note.toUpperCase() + (sharp ? '#' : '');
-                    return { type: 'note', pitch: `${noteName}${octave}`, duration: (1 / duration) * (dotted ? 1.5 : 1) };
-                }).filter(n => n);
-                if (parsedNotes.length === 0 && notes.join('').trim() !== '') throw new Error("No valid notes found.");
-                return { name, bpm, notes: parsedNotes };
-            } catch (error) {
-                console.error("RTTTL Parsing Error:", error);
-                showStatus(error.message, 'error');
-                rtttlInput.classList.add('error');
-                return null;
-            }
-        }
-
-        // --- Preview Functionality ---
-        let isPlaying = false;
-        let currentStyle = null; 
-        
-        const buttons = {
-            'retro': { el: previewRetroBtn, name: 'Retro' },
-            'phone': { el: previewPhoneBtn, name: 'Phone' },
-            'classic': { el: previewClassicBtn, name: 'Classic' }
-        };
-
-        function resetButtonStates() {
-            Object.values(buttons).forEach(btn => {
-                btn.el.querySelector('.button-content').innerHTML = btn.name;
-                btn.el.classList.remove('btn-active');
-            });
-        }
-
-        async function togglePreview(style) {
-            if (isPlaying) {
-                Tone.Transport.stop();
-                Tone.Transport.cancel();
-            }
-            if (isPlaying && currentStyle === style) {
-                isPlaying = false;
-                currentStyle = null;
-                resetButtonStates();
-                showStatus('');
-                return;
-            }
-            await Tone.start();
-            initSynths();
-            const rtttlString = rtttlInput.value;
-            const song = parseRTTTL(rtttlString);
-            if (!song) return;
-            if (song.notes.length === 0) {
-                showStatus('No notes to play.', 'warn');
-                return;
-            }
-            resetButtonStates();
-            const synthToUse = { 'retro': retroSynth, 'phone': phoneSynth, 'classic': classicSynth }[style];
-            const buttonToUpdate = buttons[style].el;
-            Tone.Transport.bpm.value = song.bpm;
-            let currentTime = 0;
-            song.notes.forEach(note => {
-                const durationInSeconds = note.duration * (60 / song.bpm) * 4;
-                if (note.type === 'note') {
-                    Tone.Transport.scheduleOnce(time => {
-                        synthToUse.triggerAttackRelease(note.pitch, durationInSeconds * 0.9, time);
-                    }, currentTime);
-                }
-                currentTime += durationInSeconds;
-            });
-            Tone.Transport.scheduleOnce(() => {
-                isPlaying = false;
-                currentStyle = null;
-                resetButtonStates();
-                showStatus('');
-            }, currentTime + 0.5); // Add a small delay for the last note to fade
-            Tone.Transport.start();
-            isPlaying = true;
-            currentStyle = style;
-            buttonToUpdate.querySelector('.button-content').innerHTML = 'Playing...';
-            buttonToUpdate.classList.add('btn-active');
-            showStatus(`Playing: ${song.name}`);
-        }
-
-        // --- Download Functionality ---
-        async function downloadRingtone() {
-            showStatus('Generating audio file...', 'info');
-            const song = parseRTTTL(rtttlInput.value);
-            if (!song) return;
-            downloadBtn.disabled = true;
-            try {
-                const secondsPerBeat = 60.0 / song.bpm;
-                const totalDuration = song.notes.reduce((sum, note) => sum + note.duration * 4 * secondsPerBeat, 0);
-                if (totalDuration <= 0) {
-                    showStatus('Cannot generate a ringtone with zero duration.', 'error');
-                    return;
-                }
-                const sampleRate = 44100;
-                const offlineCtx = new OfflineAudioContext(1, sampleRate * totalDuration, sampleRate);
-                const localSynth = new Tone.FMSynth({ harmonicity: 3, modulationIndex: 10, oscillator: { type: "sine" }, envelope: { attack: 0.01, decay: 0.1, sustain: 0.5, release: 0.5 }, modulation: { type: "square" }, modulationEnvelope: { attack: 0.01, decay: 0.2, sustain: 0.3, release: 0.5 } }).connect(offlineCtx.destination);
-                let currentTime = 0;
-                song.notes.forEach(note => {
-                    const durationInSeconds = note.duration * 4 * secondsPerBeat;
-                    if (note.type === 'note') {
-                        localSynth.triggerAttackRelease(note.pitch, durationInSeconds * 0.9, currentTime);
-                    }
-                    currentTime += durationInSeconds;
-                });
-                const buffer = await offlineCtx.render();
-                const wavData = bufferToWav(buffer);
-                const blob = new Blob([wavData], { type: 'audio/wav' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.style.display = 'none';
-                a.href = url;
-                a.download = `${song.name.replace(/[^a-z0-9]/gi, '_') || 'ringtone'}.wav`;
-                document.body.appendChild(a);
-                a.click();
-                URL.revokeObjectURL(url);
-                document.body.removeChild(a);
-                showStatus('Download complete!', 'success');
-            } catch (error) {
-                console.error("Download Error:", error.message, error.stack);
-                showStatus('Failed to generate audio.', 'error');
-            } finally {
-                downloadBtn.disabled = false;
-            }
-        }
-
-        // --- Share Functionality ---
-        function shareRingtone() {
-            const rtttlString = rtttlInput.value;
-            if (!parseRTTTL(rtttlString)) {
-                showStatus('Cannot share an invalid ringtone.', 'error');
-                return;
-            }
-            const encodedRtttl = encodeURIComponent(rtttlString);
-            const shareUrl = `${window.location.origin}${window.location.pathname}?ringtone=${encodedRtttl}`;
-            
-            const tempInput = document.createElement('textarea');
-            tempInput.value = shareUrl;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempInput);
-
-            showStatus('Link copied to clipboard!', 'success');
-        }
-
-        // --- Load from URL or Set Default ---
-        function initializeRingtone() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const ringtoneData = urlParams.get('ringtone');
-            if (ringtoneData) {
-                try {
-                    rtttlInput.value = decodeURIComponent(ringtoneData);
-                    showStatus('Ringtone loaded from link!', 'success');
-                } catch (e) {
-                    console.error("Failed to decode ringtone from URL", e);
-                    showStatus('Could not load ringtone from link.', 'error');
-                    rtttlInput.value = presets.simpleScale;
-                }
-            } else {
-                rtttlInput.value = presets.simpleScale;
-            }
-        }
-
-        function showStatus(message, type = 'info') {
-            status.textContent = message;
-            status.classList.remove('text-green-500', 'text-red-500', 'text-yellow-500', 'text-slate-500');
-            switch (type) {
-                case 'success': status.classList.add('text-green-500'); break;
-                case 'error': status.classList.add('text-red-500'); break;
-                case 'warn': status.classList.add('text-yellow-500'); break;
-                default: status.classList.add('text-slate-500');
-            }
-            if(message && type !== 'error') {
-                setTimeout(() => {
-                    if (status.textContent === message) {
-                        showStatus('');
-                    }
-                }, 4000);
-            }
-        }
-
-        // --- WAV Conversion (Mono) ---
-        function bufferToWav(buffer) {
-            const numOfChan = 1, length = buffer.length * numOfChan * 2 + 44, bufferOut = new ArrayBuffer(length), view = new DataView(bufferOut), channel = buffer.getChannelData(0);
-            let pos = 0;
-            function setUint16(data) { view.setUint16(pos, data, true); pos += 2; }
-            function setUint32(data) { view.setUint32(pos, data, true); pos += 4; }
-            setUint32(0x46464952); setUint32(length - 8); setUint32(0x45564157);
-            setUint32(0x20746d66); setUint32(16); setUint16(1); setUint16(numOfChan);
-            setUint32(buffer.sampleRate); setUint32(buffer.sampleRate * 2 * numOfChan);
-            setUint16(numOfChan * 2); setUint16(16);
-            setUint32(0x61746164); setUint32(length - pos - 4);
-            for (let i = 0; i < channel.length; i++, pos += 2) {
-                let sample = Math.max(-1, Math.min(1, channel[i]));
-                view.setInt16(pos, sample < 0 ? sample * 32768 : sample * 32767, true);
-            }
-            return view;
-        }
-
-        // --- Event Listeners ---
-        document.addEventListener('DOMContentLoaded', () => {
-            initializeRingtone();
-            drawVisualizer();
-        });
-        presetsDropdown.addEventListener('change', (e) => {
-            const selectedTune = e.target.value;
-            if (presets[selectedTune]) {
-                rtttlInput.value = presets[selectedTune];
-                rtttlInput.classList.remove('error');
-                showStatus('');
-            }
-        });
-        Object.keys(buttons).forEach(style => {
-            buttons[style].el.addEventListener('click', () => togglePreview(style));
-        });
-        downloadBtn.addEventListener('click', downloadRingtone);
-        shareBtn.addEventListener('click', shareRingtone);
-        helpBtn.addEventListener('click', () => helpModal.classList.remove('hidden'));
-        closeModalBtn.addEventListener('click', () => helpModal.classList.add('hidden'));
-        helpModal.addEventListener('click', (e) => {
-            if (e.target === helpModal) helpModal.classList.add('hidden');
-        });
-
-    </script>
+  <script type="module" src="./src/app.js"></script>
 </body>
 </html>

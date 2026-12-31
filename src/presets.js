@@ -1,0 +1,114 @@
+/**
+ * Curated public-domain and original retro RTTTL presets organized by category.
+ */
+
+export const PRESET_CATEGORIES = [
+  {
+    category: 'Classics',
+    items: [
+      {
+        id: 'granVals',
+        label: 'Gran Vals (Classic Nokia)',
+        style: 'nokia',
+        rtttl: 'GranVals:d=8,o=5,b=180:e6,d6,4f#,4g#,c#6,b,4d,4e,b,a,4c#,4e,2a',
+      },
+      {
+        id: 'odeToJoy',
+        label: 'Ode to Joy',
+        style: 'classic',
+        rtttl:
+          'OdeToJoy:d=4,o=5,b=120:e,e,f,g,g,f,e,d,c,c,d,e,e.,8d,2d,e,e,f,g,g,f,e,d,c,c,d,e,d.,8c,2c',
+      },
+      {
+        id: 'furElise',
+        label: 'Für Elise (Excerpt)',
+        style: 'musicbox',
+        rtttl:
+          'FurElise:d=8,o=6,b=125:e,d#,e,d#,e,b5,d,c,4a5,p,c5,e5,a5,4b5,p,e5,g#5,b5,4c,p,e5,e,d#,e,d#,e,b5,d,c,4a5',
+      },
+      {
+        id: 'twinkle',
+        label: 'Twinkle Twinkle',
+        style: 'musicbox',
+        rtttl:
+          'Twinkle:d=4,o=5,b=120:c,c,g,g,a,a,2g,f,f,e,e,d,d,2c,g,g,f,f,e,e,2d,g,g,f,f,e,e,2d,c,c,g,g,a,a,2g,f,f,e,e,d,d,2c',
+      },
+      {
+        id: 'mountainKing',
+        label: 'In the Hall of the Mountain King',
+        style: 'retro',
+        rtttl:
+          'MountainKing:d=8,o=5,b=135:a4,b4,c,d,e,c,4e,d#,b4,4d#,d,b4,4d,a4,b4,c,d,e,c,e,a,g,e,c,e,2g',
+      },
+      {
+        id: 'canonInD',
+        label: 'Canon in D (Excerpt)',
+        style: 'classic',
+        rtttl: 'CanonInD:d=4,o=5,b=90:f#,e,d,c#,b4,a4,b4,c#,d,c#,b4,a4,g4,f#4,g4,a4',
+      },
+      {
+        id: 'greensleeves',
+        label: 'Greensleeves',
+        style: 'musicbox',
+        rtttl:
+          'Greensleeves:d=4,o=5,b=120:a,2c6,d6,e6.,8f6,e6,2d6,b,g.,8a,b,2c6,a,a.,8g#,a,2b,g#,2e',
+      },
+      {
+        id: 'simpleScale',
+        label: 'Simple C Major Scale',
+        style: 'phone',
+        rtttl: 'SimpleScale:d=4,o=5,b=120:c,d,e,f,g,a,b,c6',
+      },
+    ],
+  },
+  {
+    category: 'Retro Alerts & Game',
+    items: [
+      {
+        id: 'classicRing',
+        label: 'Classic Handset Ring',
+        style: 'nokia',
+        rtttl: 'ClassicRing:d=16,o=6,b=160:e,c,e,c,e,c,e,c,4p,e,c,e,c,e,c,e,c',
+      },
+      {
+        id: 'pagerBeep',
+        label: '90s Pager Beep',
+        style: 'nokia',
+        rtttl: 'PagerBeep:d=16,o=6,b=140:a,p,a,p,a,4p,a,p,a,p,a',
+      },
+      {
+        id: 'smsMorse',
+        label: 'SMS Special Tone',
+        style: 'nokia',
+        rtttl: 'SMSTone:d=16,o=6,b=160:e,p,e,p,e,4p,8e,p,8e,4p,e,p,e,p,e',
+      },
+      {
+        id: 'levelUp',
+        label: '8-Bit Level Up',
+        style: 'retro',
+        rtttl: 'LevelUp:d=16,o=5,b=160:c,e,g,c6,e6,g6,4c7',
+      },
+    ],
+  },
+  {
+    category: 'Chimes & Alarms',
+    items: [
+      {
+        id: 'doorbell',
+        label: 'Doorbell Chime',
+        style: 'classic',
+        rtttl: 'Doorbell:d=4,o=5,b=100:e6,2c6',
+      },
+      {
+        id: 'morningAlarm',
+        label: 'Morning Arpeggio',
+        style: 'phone',
+        rtttl: 'MorningAlarm:d=8,o=5,b=140:c,e,g,c6,p,c,e,g,c6,p,d,f,a,d6,2c6',
+      },
+    ],
+  },
+];
+
+export const PRESET_MAP = Object.fromEntries(
+  PRESET_CATEGORIES.flatMap((group) => group.items.map((item) => [item.id, item]))
+);
